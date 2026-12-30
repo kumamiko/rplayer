@@ -18,8 +18,8 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
           - { os: windows-latest, target: x86_64-pc-windows-gnu }
           - { os: windows-latest, target: aarch64-pc-windows-msvc }
-          - { os: macos-latest,   target: x86_64-apple-darwin }
-          - { os: macos-latest,   target: aarch64-apple-darwin }
+          # - { os: macos-latest,   target: x86_64-apple-darwin }
+          # - { os: macos-latest,   target: aarch64-apple-darwin }
 
     env:
       DIR: target/${{ matrix.target }}/release
@@ -61,7 +61,9 @@ jobs:
         with:
           path: dist/*
           if-no-files-found: error
-          archive: false
+          name: rplayer-${{ matrix.target }}
+          # Only the outer artifact wrapper is extracted by download-artifact.
+          compression-level: 0
 
   release:
     needs: build
@@ -74,7 +76,22 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Verify release packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          for target in aarch64-pc-windows-msvc x86_64-pc-windows-gnu x86_64-pc-windows-msvc; do
+            file="rplayer-$GITHUB_REF_NAME-$target.zip"
+            unzip -tq "$file"
+            unzip -Z1 "$file" | grep -Fx rplayer.exe
+          done
+          tar -tzf "rplayer-$GITHUB_REF_NAME-x86_64-unknown-linux-gnu.tar.gz" | grep -Fx rplayer
+          test "$(find . -type f | wc -l)" -eq 4
+
       - uses: softprops/action-gh-release@v3
         with:
-          files: dist/*
+          files: |
+            dist/rplayer-*.zip
+            dist/rplayer-*.tar.gz
           fail_on_unmatched_files: true
