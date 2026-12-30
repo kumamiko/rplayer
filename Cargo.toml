@@ -1,0 +1,46 @@
+[package]
+name = "rplayer"
+version = "0.2.9"
+edition = "2021"
+description = "A TUI local music player with lyrics display and Vim-style keybindings"
+authors = ["rplayer"]
+license = "MIT"
+
+[dependencies]
+# TUI
+ratatui = "0.29"
+crossterm = "0.28"
+
+# Audio
+rodio = { version = "0.19", default-features = false, features = ["symphonia-all"] }
+symphonia = { version = "0.5.5", features = ["mp3", "flac", "wav", "ogg", "aac", "isomp4", "aiff"] }
+lofty = "0.21"
+
+# Config
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Utils
+anyhow = "1.0"
+walkdir = "2.5"
+dirs = "6.0"
+unicode-width = "0.2"
+unicode-segmentation = "1.12"
+clap = { version = "4.5", features = ["derive"] }
+rand = "0.9"
+rayon = "1.10"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+pinyin = { version = "0.10", default-features = false, features = ["plain"] }
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.54", features = [
+    "Foundation", "Media", "Storage_Streams", "Win32_Foundation",
+    "Win32_System_WinRT", "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"
